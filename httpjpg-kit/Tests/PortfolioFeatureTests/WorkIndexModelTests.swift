@@ -25,13 +25,11 @@ final class WorkIndexModelTests: XCTestCase {
         XCTAssertEqual(model.visibleItems.map(\.id), before)
     }
 
-    func testSwitchingVariantClearsTheSelectedTag() async {
+    func testTheListHoldsProjectsAndWebsitesTogether() async {
         let model = await makeModel()
-        model.select(tag: model.availableTags.first)
-        model.select(variant: .websites)
 
-        XCTAssertNil(model.selectedTag)
-        XCTAssertNil(model.activeTag)
+        XCTAssertTrue(model.visibleItems.contains { $0.sliceTags.contains("Websites") })
+        XCTAssertTrue(model.visibleItems.contains { !$0.sliceTags.contains("Websites") })
     }
 
     func testSelectingATagKeepsOnlyWorksThatCarryIt() async {

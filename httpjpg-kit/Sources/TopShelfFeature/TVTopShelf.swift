@@ -11,9 +11,8 @@ public enum TVTopShelf {
         let client = ContentClient(configuration: configuration)
         guard let collection = try? await client.workIndex(perPage: 40) else { return nil }
 
-        let items = (collection.listedItems(for: .projects) + collection.listedItems(for: .websites))
+        let items = collection.listed
             .filter { $0.media.contains { !$0.isVideo } }
-            .sorted(by: WorkYearGroup.isNewer)
             .prefix(limit)
             .map(carouselItem(for:))
 

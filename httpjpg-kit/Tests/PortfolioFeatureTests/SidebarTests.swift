@@ -22,13 +22,12 @@ final class SidebarTests: XCTestCase {
         XCTAssertEqual(app.workPath.map(\.slug), [project.slug])
     }
 
-    func testTheSidebarListIgnoresTheIndexFilters() async {
+    func testTheSidebarListIgnoresTheIndexFilter() async throws {
         let app = makeApp()
         await app.workIndex.load()
 
         let allCount = app.workIndex.allWork.count
-        app.workIndex.select(variant: .websites)
-        app.workIndex.select(tag: "a-tag-nothing-carries")
+        app.workIndex.select(tag: try XCTUnwrap(app.workIndex.availableTags.last))
 
         XCTAssertLessThan(app.workIndex.visibleItems.count, allCount)
         XCTAssertEqual(app.workIndex.allWork.count, allCount)

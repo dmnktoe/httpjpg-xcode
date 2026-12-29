@@ -144,12 +144,12 @@ app with `-scheme httpjpg-mac`.
 ## Mac
 
 `MacRootView` is a three-column `NavigationSplitView`: the lists in the
-sidebar (Projects · Websites · Feed, with the tab bar's glyphs), the chosen
+sidebar (Work · Feed, with the tab bar's glyphs), the chosen
 list in the middle (works by year and numbered like the iPhone's index,
 searchable; the feed pages in as its end comes into view), the work or post on
 the right as a reading page. Clips play on the website: the reader links out.
 The menu bar (`MacCommands`) reaches the frontmost window's `MacAppModel`
-through a focused scene value, so each window keeps its own selection: ⌘1–3
+through a focused scene value, so each window keeps its own selection: ⌘1–2
 for the lists, ⌘[ / ⌘] to step, ⇧⌘S to shuffle, ⇧⌘O for the page on the web,
 ⌘R to reload. The app is sandboxed with outgoing network only.
 

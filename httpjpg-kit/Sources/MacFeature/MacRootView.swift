@@ -50,7 +50,7 @@ public struct MacRootView: View {
     @ViewBuilder
     private var content: some View {
         switch model.section {
-        case .projects, .websites:
+        case .work:
             MacWorkList()
         case .feed:
             MacFeedList()
@@ -60,7 +60,7 @@ public struct MacRootView: View {
     @ViewBuilder
     private var detail: some View {
         switch model.section {
-        case .projects, .websites:
+        case .work:
             if let item = model.selectedWork {
                 MacWorkDetail(item: item)
                     .id(item.id)

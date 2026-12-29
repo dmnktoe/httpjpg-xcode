@@ -10,26 +10,25 @@ final class WorkCountEntryTests: XCTestCase {
         return calendar
     }()
 
-    func testACollectionCountsBothVariantsAndItsYearSpan() throws {
+    func testACollectionCountsEveryWorkOnceAndItsYearSpan() throws {
+        let both = item(year: 2022)
         let entry = WorkCountEntry(
             date: .now,
             collection: WorkCollection(
-                projects: [item(year: 2019), item(year: 2026), item(year: 2022)],
-                websites: [item(year: 2021)]
+                projects: [item(year: 2019), item(year: 2026), both],
+                websites: [item(year: 2021), both]
             ),
             calendar: calendar
         )
 
-        XCTAssertEqual(entry.projects, 3)
-        XCTAssertEqual(entry.websites, 1)
         XCTAssertEqual(entry.total, 4)
         XCTAssertEqual(entry.span, "2019–2026")
     }
 
     func testTheStampIsPaddedToThreeDigits() {
-        XCTAssertEqual(count(projects: 4).stamp, "004")
-        XCTAssertEqual(count(projects: 42).stamp, "042")
-        XCTAssertEqual(count(projects: 421).stamp, "421")
+        XCTAssertEqual(count(4).stamp, "004")
+        XCTAssertEqual(count(42).stamp, "042")
+        XCTAssertEqual(count(421).stamp, "421")
     }
 
     func testASingleYearReadsAsSince() throws {
@@ -53,8 +52,8 @@ final class WorkCountEntryTests: XCTestCase {
         XCTAssertNil(entry.span)
     }
 
-    private func count(projects: Int) -> WorkCountEntry {
-        WorkCountEntry(date: .now, projects: projects, websites: 0)
+    private func count(_ total: Int) -> WorkCountEntry {
+        WorkCountEntry(date: .now, total: total)
     }
 
     private func item(year: Int?) -> WorkItem {

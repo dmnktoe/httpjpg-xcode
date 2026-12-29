@@ -15,7 +15,6 @@ final class WorkIndexModel {
 
     private(set) var state: LoadState = .idle
     private(set) var isLoading = false
-    var variant: MenuLink.Variant = .projects
     var selectedTag: String?
 
     init(client: ContentClient) {
@@ -32,10 +31,7 @@ final class WorkIndexModel {
 
     var allWork: [WorkItem] {
         guard case .loaded(let collection) = state else { return [] }
-        var seen = Set<String>()
-        return (collection.projects + collection.websites)
-            .filter { seen.insert($0.id).inserted }
-            .sorted(by: WorkYearGroup.isNewer)
+        return collection.all
     }
 
     var workByYear: [WorkYearGroup] {
@@ -96,14 +92,8 @@ final class WorkIndexModel {
         selectedTag = tag
     }
 
-    func select(variant newValue: MenuLink.Variant) {
-        guard newValue != variant else { return }
-        variant = newValue
-        selectedTag = nil
-    }
-
     private var listedItems: [WorkItem] {
         guard case .loaded(let collection) = state else { return [] }
-        return collection.listedItems(for: variant)
+        return collection.listed
     }
 }

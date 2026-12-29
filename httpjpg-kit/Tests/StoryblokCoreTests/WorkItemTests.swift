@@ -14,7 +14,7 @@ final class WorkItemTests: XCTestCase {
         let tagList = tags.map { "\"\($0)\"" }.joined(separator: ",")
         let published = firstPublishedAt.map { "\"\($0)\"" } ?? "null"
         let json = """
-        {"id":42,"uuid":"3F2504E0-4F89-11D3-9A0C-0305E82C3301","name":"Atlas",
+        {"id":42,"uuid":"\(UUID().uuidString)","name":"Atlas",
          "slug":"\(slug)","full_slug":"\(fullSlug)",
          "created_at":"2024-06-01T09:00:00.000Z",
          "published_at":"2024-06-20T10:00:00.000Z",
@@ -116,8 +116,26 @@ final class WorkItemTests: XCTestCase {
             websites: items.filter { $0.sliceTags.contains(WorkTag.websites) }
         )
 
-        XCTAssertEqual(collection.items(for: .projects).map(\.slug), ["a"])
-        XCTAssertEqual(collection.items(for: .websites).map(\.slug), ["b"])
+        XCTAssertEqual(collection.projects.map(\.slug), ["a"])
+        XCTAssertEqual(collection.websites.map(\.slug), ["b"])
+    }
+
+    func testTheOneListRunsNewestFirstAndNamesAWorkInBothSlicesOnce() throws {
+        func work(_ slug: String, _ date: String) throws -> WorkItem {
+            WorkItem(story: try story(
+                slug: slug,
+                fullSlug: "work/\(slug)",
+                content: #"{"_uid":"w1","component":"work","title":"\#(slug)","date":"\#(date)"}"#
+            ))
+        }
+        let old = try work("old", "2023-05-01")
+        let both = try work("both", "2025-05-01")
+        let new = try work("new", "2026-12-27")
+
+        let collection = WorkCollection(projects: [both, old], websites: [new, both])
+
+        XCTAssertEqual(collection.all.map(\.slug), ["new", "both", "old"])
+        XCTAssertEqual(collection.listed.map(\.slug), ["new", "both", "old"])
     }
 
     func testTopicTagsComeFromTheCMSFieldNotTheStoryTagList() throws {
@@ -220,8 +238,8 @@ final class WorkItemTests: XCTestCase {
 
         let collection = WorkCollection(projects: [listed, unlisted], websites: [])
 
-        XCTAssertEqual(collection.listedItems(for: .projects).map(\.slug), ["a"])
-        XCTAssertEqual(collection.items(for: .projects).map(\.slug), ["a", "b"])
+        XCTAssertEqual(collection.listed.map(\.slug), ["a"])
+        XCTAssertEqual(collection.all.map(\.slug), ["a", "b"])
     }
 }
 

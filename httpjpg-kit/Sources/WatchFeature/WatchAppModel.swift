@@ -16,8 +16,6 @@ final class WatchAppModel {
     private(set) var state: LoadState = .idle
     private var isLoading = false
 
-    var variant: MenuLink.Variant = .projects
-
     var path: [WorkItem] = []
 
     init(configuration: StoryblokConfiguration) {
@@ -31,7 +29,7 @@ final class WatchAppModel {
 
     var items: [WorkItem] {
         guard case .loaded(let collection) = state else { return [] }
-        return collection.listedItems(for: variant)
+        return collection.listed
     }
 
     var groups: [WorkYearGroup] {
@@ -54,11 +52,6 @@ final class WatchAppModel {
             guard !Task.isCancelled, !hadContent else { return }
             state = .failed(error.localizedDescription)
         }
-    }
-
-    func select(variant newValue: MenuLink.Variant) {
-        guard newValue != variant else { return }
-        variant = newValue
     }
 
     func shuffle() {

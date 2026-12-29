@@ -9,13 +9,12 @@ final class MacAppModelTests: XCTestCase {
         MacAppModel(configuration: StoryblokConfiguration(accessToken: "mock", source: .mock))
     }
 
-    func testLoadingFillsBothWorkLists() async {
+    func testLoadingPutsProjectsAndWebsitesInOneList() async {
         let model = model()
         await model.load()
 
         XCTAssertTrue(model.isLoaded)
-        XCTAssertEqual(model.items(in: .projects).count, 4)
-        XCTAssertEqual(model.items(in: .websites).count, 1)
+        XCTAssertEqual(model.items(in: .work).count, 5)
         XCTAssertTrue(model.items(in: .feed).isEmpty)
     }
 

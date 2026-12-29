@@ -5,16 +5,14 @@ import WidgetKit
 extension WorkCountEntry {
     static let sample = WorkCountEntry(
         date: Date(timeIntervalSince1970: 0),
-        projects: 28,
-        websites: 14,
+        total: 42,
         firstYear: 2017,
         latestYear: 2026
     )
 
     static let sampleFirstYear = WorkCountEntry(
         date: Date(timeIntervalSince1970: 0),
-        projects: 3,
-        websites: 0,
+        total: 3,
         firstYear: 2026,
         latestYear: 2026
     )
