@@ -112,6 +112,10 @@ jobs:
           xcodebuild -version
           xcrun simctl list runtimes
 
+      - name: Install Metal toolchain
+        shell: bash
+        run: xcrun metal --version >/dev/null 2>&1 || xcodebuild -downloadComponent MetalToolchain
+
       - name: Resolve simulator
         shell: bash
         run: |
