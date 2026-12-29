@@ -15,6 +15,8 @@ SWIFT_VERSION = 5.0
 INFOPLIST_FILE = httpjpg/Info.plist
 GENERATE_INFOPLIST_FILE = YES
 INFOPLIST_KEY_CFBundleDisplayName = httpjpg
+// HTTPS only; without the answer every TestFlight build waits for it by hand.
+INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO
 INFOPLIST_KEY_UILaunchScreen_Generation = YES
 INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES
 INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait
