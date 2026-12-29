@@ -14,7 +14,7 @@ final class WorkItemTests: XCTestCase {
         let tagList = tags.map { "\"\($0)\"" }.joined(separator: ",")
         let published = firstPublishedAt.map { "\"\($0)\"" } ?? "null"
         let json = """
-        {"id":42,"uuid":"3F2504E0-4F89-11D3-9A0C-0305E82C3301","name":"Atlas",
+        {"id":42,"uuid":"\(UUID().uuidString)","name":"Atlas",
          "slug":"\(slug)","full_slug":"\(fullSlug)",
          "created_at":"2024-06-01T09:00:00.000Z",
          "published_at":"2024-06-20T10:00:00.000Z",
