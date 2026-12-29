@@ -43,9 +43,6 @@ struct WorkCountView: View {
         VStack(alignment: .leading, spacing: 1) {
             Text("\(entry.stamp) works")
                 .font(Typography.mono(Typography.Size.sm, weight: .bold))
-            Text(split)
-                .font(Typography.mono(Typography.Size.xxs))
-                .opacity(Opacities.muted)
             if let span = entry.span {
                 Text(span)
                     .font(Typography.mono(Typography.Size.xxs))
@@ -69,9 +66,6 @@ struct WorkCountView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text("works")
                     .font(Typography.mono(Typography.Size.xs, weight: .bold))
-                Text(split)
-                    .font(Typography.mono(Typography.Size.xxs))
-                    .opacity(Opacities.muted)
                 if let span = entry.span {
                     Text(span)
                         .font(Typography.mono(Typography.Size.xxs))
@@ -83,9 +77,5 @@ struct WorkCountView: View {
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var split: String {
-        "\(entry.projects) projects · \(entry.websites) websites"
     }
 }

@@ -5,8 +5,7 @@ import WidgetKit
 struct WorkCountEntry: TimelineEntry {
     let date: Date
 
-    let projects: Int
-    let websites: Int
+    let total: Int
 
     let firstYear: Int?
     let latestYear: Int?
@@ -15,35 +14,31 @@ struct WorkCountEntry: TimelineEntry {
 
     init(
         date: Date,
-        projects: Int,
-        websites: Int,
+        total: Int,
         firstYear: Int? = nil,
         latestYear: Int? = nil,
         message: String? = nil
     ) {
         self.date = date
-        self.projects = projects
-        self.websites = websites
+        self.total = total
         self.firstYear = firstYear
         self.latestYear = latestYear
         self.message = message
     }
 
     init(date: Date, collection: WorkCollection, calendar: Calendar = .current) {
-        let years = (collection.projects + collection.websites)
+        let works = collection.all
+        let years = works
             .compactMap(\.date)
             .map { calendar.component(.year, from: $0) }
 
         self.init(
             date: date,
-            projects: collection.projects.count,
-            websites: collection.websites.count,
+            total: works.count,
             firstYear: years.min(),
             latestYear: years.max()
         )
     }
-
-    var total: Int { projects + websites }
 
     var stamp: String {
         String(format: "%03d", min(total, 999))
@@ -57,15 +52,13 @@ struct WorkCountEntry: TimelineEntry {
 
     static let placeholder = WorkCountEntry(
         date: Date(timeIntervalSince1970: 0),
-        projects: 24,
-        websites: 12
+        total: 36
     )
 
     static func failure(_ message: String) -> WorkCountEntry {
         WorkCountEntry(
             date: Date(timeIntervalSince1970: 0),
-            projects: 0,
-            websites: 0,
+            total: 0,
             message: message
         )
     }
