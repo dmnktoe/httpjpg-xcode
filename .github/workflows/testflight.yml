@@ -7,7 +7,6 @@ on:
         required: true
         type: string
   workflow_dispatch:
-  pull_request: # TEMP dry run
 
 permissions:
   contents: read
@@ -58,20 +57,20 @@ jobs:
           fi
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        if: true
+        if: steps.check.outputs.ready == 'true'
         with:
           ref: ${{ inputs.tag || github.ref }}
           # The build number is the commit count.
           fetch-depth: 0
 
       - name: Install Metal toolchain
-        if: true
+        if: steps.check.outputs.ready == 'true'
         run: |
           xcodebuild -version
           xcrun metal --version >/dev/null 2>&1 || xcodebuild -downloadComponent MetalToolchain
 
       - name: Archive
-        if: true
+        if: steps.check.outputs.ready == 'true'
         shell: bash
         run: |
           printf 'STORYBLOK_ACCESS_TOKEN = %s\n' "$STORYBLOK_ACCESS_TOKEN" > Config/Secrets.xcconfig
@@ -97,7 +96,7 @@ jobs:
       # The sandbox comes from build settings, which only reach the app while Xcode signs it.
       # The archive is unsigned, and App Store Connect refuses a Mac app without a sandbox.
       - name: Add the Mac sandbox
-        if: matrix.platform == 'macOS'
+        if: steps.check.outputs.ready == 'true' && matrix.platform == 'macOS'
         run: |
           entitlements="$RUNNER_TEMP/mac.entitlements"
           plutil -create xml1 "$entitlements"
@@ -106,19 +105,8 @@ jobs:
           codesign --force --sign - --options runtime --entitlements "$entitlements" \
             build/httpjpg.xcarchive/Products/Applications/*.app
 
-      # TEMP dry run
-      - name: Inspect
-        if: true
-        run: |
-          find build/httpjpg.xcarchive/Products -name Info.plist -path '*pp*/Info.plist' | grep -vE '\.bundle/' | while read -r p; do
-            echo "== $p"
-            for k in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion ITSAppUsesNonExemptEncryption STORYBLOK_ACCESS_TOKEN; do
-              echo "$k: $(/usr/libexec/PlistBuddy -c "Print :$k" "$p" 2>&1)"; done; done
-          plutil -p build/httpjpg.xcarchive/Info.plist
-          codesign -d --entitlements - build/httpjpg.xcarchive/Products/Applications/*.app || true
-
       - name: Sign and upload
-        if: false # TEMP dry run
+        if: steps.check.outputs.ready == 'true'
         shell: bash
         env:
           API_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
