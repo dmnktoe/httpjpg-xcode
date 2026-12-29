@@ -138,15 +138,15 @@ public struct WorkCollection: Sendable {
 
     public static let empty = WorkCollection(projects: [], websites: [])
 
-    public func items(for variant: MenuLink.Variant) -> [WorkItem] {
-        switch variant {
-        case .projects: return projects
-        case .websites: return websites
-        }
+    public var all: [WorkItem] {
+        var seen = Set<String>()
+        return (projects + websites)
+            .filter { seen.insert($0.id).inserted }
+            .sorted(by: WorkYearGroup.isNewer)
     }
 
-    public func listedItems(for variant: MenuLink.Variant) -> [WorkItem] {
-        items(for: variant).filter(\.isListedInApp)
+    public var listed: [WorkItem] {
+        all.filter(\.isListedInApp)
     }
 }
 

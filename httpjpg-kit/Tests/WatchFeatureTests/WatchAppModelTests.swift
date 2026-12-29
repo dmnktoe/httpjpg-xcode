@@ -9,23 +9,13 @@ final class WatchAppModelTests: XCTestCase {
         WatchAppModel(configuration: StoryblokConfiguration(accessToken: "mock", source: .mock))
     }
 
-    func testLoadingFillsTheProjectsSlice() async {
+    func testLoadingPutsProjectsAndWebsitesInOneList() async {
         let model = model()
         await model.load()
 
         XCTAssertTrue(model.isLoaded)
-        XCTAssertEqual(model.items.count, 4)
+        XCTAssertEqual(model.items.count, 5)
         XCTAssertFalse(model.groups.isEmpty)
-    }
-
-    func testSwitchingSliceSwapsTheItems() async {
-        let model = model()
-        await model.load()
-
-        model.select(variant: .websites)
-
-        XCTAssertEqual(model.items.count, 1)
-        XCTAssertEqual(model.items.first?.isExternal, true)
     }
 
     func testYearGroupsRunNewestFirst() async {
@@ -37,7 +27,7 @@ final class WatchAppModelTests: XCTestCase {
         XCTAssertEqual(years, years.sorted(by: >))
     }
 
-    func testShufflePushesAWorkFromTheCurrentSlice() async {
+    func testShufflePushesAWorkFromTheList() async {
         let model = model()
         await model.load()
 

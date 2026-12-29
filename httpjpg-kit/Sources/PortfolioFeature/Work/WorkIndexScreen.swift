@@ -56,7 +56,6 @@ struct WorkIndexScreen: View {
 
                     FadeSwap(key: ListGeneration(
                         isLoaded: model.isLoaded,
-                        variant: model.variant,
                         tags: model.activeTag
                     )) {
                         if model.isLoaded {
@@ -133,10 +132,9 @@ struct WorkIndexScreen: View {
                 headlineSkeleton
             }
 
-            VariantPicker(
-                selection: model.variant,
-                onSelect: { model.select(variant: $0) }
-            )
+            MonoText("⇝ᵣₑcꫀₙₜ W0𝓇𝓀", size: Typography.Size.sm)
+                .accessibilityLabel("Recent work")
+                .accessibilityAddTraits(.isHeader)
 
             if !model.isLoaded {
                 tagFilterPlaceholder
@@ -210,6 +208,5 @@ struct WorkIndexScreen: View {
 
 private struct ListGeneration: Hashable {
     let isLoaded: Bool
-    let variant: MenuLink.Variant
     let tags: String?
 }

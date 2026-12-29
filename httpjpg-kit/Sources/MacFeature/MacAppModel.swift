@@ -25,7 +25,7 @@ final class MacAppModel {
     private(set) var hasMorePosts = true
     private var isLoadingFeed = false
 
-    var section: MacSection = .projects
+    var section: MacSection = .work
     var selectedWorkID: WorkItem.ID?
     var selectedPostID: FeedPost.ID?
     var query = ""
@@ -42,8 +42,8 @@ final class MacAppModel {
     }
 
     func items(in section: MacSection) -> [WorkItem] {
-        guard case .loaded(let collection) = state, let variant = section.variant else { return [] }
-        return collection.listedItems(for: variant)
+        guard section == .work, case .loaded(let collection) = state else { return [] }
+        return collection.listed
     }
 
     var items: [WorkItem] { items(in: section) }
@@ -68,7 +68,7 @@ final class MacAppModel {
 
     var webURL: URL? {
         switch section {
-        case .projects, .websites:
+        case .work:
             guard let work = selectedWork else { return siteOrigin }
             return siteOrigin.appending(path: work.fullSlug)
         case .feed:

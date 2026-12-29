@@ -47,7 +47,7 @@ public final class ContentClient: @unchecked Sendable {
         let items = direct.map(WorkItem.init(story:))
 
         return WorkCollection(
-            projects: items.filter { $0.sliceTags.isEmpty || $0.sliceTags.contains(WorkTag.projects) },
+            projects: items.filter { !$0.sliceTags.contains(WorkTag.websites) || $0.sliceTags.contains(WorkTag.projects) },
             websites: items.filter { $0.sliceTags.contains(WorkTag.websites) }
         )
     }

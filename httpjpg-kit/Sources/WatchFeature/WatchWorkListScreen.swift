@@ -37,11 +37,6 @@ struct WatchWorkListScreen: View {
 
     private var list: some View {
         List {
-            Section {
-                WatchVariantPicker(selection: model.variant) { model.select(variant: $0) }
-                    .listRowBackground(Color.clear)
-            }
-
             if model.items.isEmpty {
                 WatchStateView(art: Ascii.ghost, message: "nothing here yet")
                     .listRowBackground(Color.clear)
@@ -68,7 +63,6 @@ struct WatchWorkListScreen: View {
             }
         }
         .listStyle(.plain)
-        .animation(Motion.stateChange, value: model.variant)
     }
 
     private func yearHeader(_ group: WorkYearGroup) -> some View {

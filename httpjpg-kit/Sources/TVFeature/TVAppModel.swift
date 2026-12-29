@@ -52,7 +52,7 @@ final class TVAppModel {
 
     var items: [WorkItem] {
         guard case .loaded(let collection) = state else { return [] }
-        return collection.listedItems(for: .projects) + collection.listedItems(for: .websites)
+        return collection.listed
     }
 
     var groups: [WorkYearGroup] {
