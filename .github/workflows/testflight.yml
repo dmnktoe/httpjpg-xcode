@@ -1,0 +1,131 @@
+name: TestFlight
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testflight
+
+jobs:
+  upload:
+    name: ${{ matrix.name }}
+    runs-on: xcode-27
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: iPhone, iPad and Apple Watch
+            scheme: httpjpg
+            platform: iOS
+          - name: Mac
+            scheme: httpjpg-mac
+            platform: macOS
+          - name: Apple TV
+            scheme: httpjpg-tv
+            platform: tvOS
+    env:
+      TEAM_ID: 9WTRWY5M2A
+      API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+      API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      STORYBLOK_ACCESS_TOKEN: ${{ secrets.STORYBLOK_ACCESS_TOKEN }}
+    steps:
+      - name: Check secrets
+        id: check
+        shell: bash
+        env:
+          API_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+        run: |
+          missing=()
+          [ -n "$API_KEY" ] || missing+=(APP_STORE_CONNECT_KEY)
+          [ -n "$API_KEY_ID" ] || missing+=(APP_STORE_CONNECT_KEY_ID)
+          [ -n "$API_ISSUER_ID" ] || missing+=(APP_STORE_CONNECT_ISSUER_ID)
+          # Without it the app would ship unable to load anything.
+          [ -n "$STORYBLOK_ACCESS_TOKEN" ] || missing+=(STORYBLOK_ACCESS_TOKEN)
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::warning::Nothing is uploaded, these repository secrets are missing: ${missing[*]}"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        if: steps.check.outputs.ready == 'true'
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          # The build number is the commit count.
+          fetch-depth: 0
+
+      - name: Install Metal toolchain
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          xcodebuild -version
+          xcrun metal --version >/dev/null 2>&1 || xcodebuild -downloadComponent MetalToolchain
+
+      - name: Archive
+        if: steps.check.outputs.ready == 'true'
+        shell: bash
+        run: |
+          printf 'STORYBLOK_ACCESS_TOKEN = %s\n' "$STORYBLOK_ACCESS_TOKEN" > Config/Secrets.xcconfig
+          set -o pipefail
+          xcodebuild archive \
+            -project httpjpg.xcodeproj \
+            -scheme "${{ matrix.scheme }}" \
+            -configuration Release \
+            -destination 'generic/platform=${{ matrix.platform }}' \
+            -derivedDataPath build/DerivedData \
+            -archivePath build/httpjpg.xcarchive \
+            -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            | tee archive.log \
+            | { command -v xcbeautify >/dev/null && xcbeautify --renderer github-actions || cat; }
+        env:
+          NSUnbufferedIO: YES
+
+      - name: Raw archive log
+        if: failure() && hashFiles('archive.log') != ''
+        run: grep -n -B2 -A6 -i 'error' archive.log | tail -100 || tail -100 archive.log
+
+      # The sandbox comes from build settings, which only reach the app while Xcode signs it.
+      # The archive is unsigned, and App Store Connect refuses a Mac app without a sandbox.
+      - name: Add the Mac sandbox
+        if: steps.check.outputs.ready == 'true' && matrix.platform == 'macOS'
+        run: |
+          entitlements="$RUNNER_TEMP/mac.entitlements"
+          plutil -create xml1 "$entitlements"
+          plutil -insert 'com\.apple\.security\.app-sandbox' -bool YES "$entitlements"
+          plutil -insert 'com\.apple\.security\.network\.client' -bool YES "$entitlements"
+          codesign --force --sign - --options runtime --entitlements "$entitlements" \
+            build/httpjpg.xcarchive/Products/Applications/*.app
+
+      - name: Sign and upload
+        if: steps.check.outputs.ready == 'true'
+        shell: bash
+        env:
+          API_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+        run: |
+          key="$RUNNER_TEMP/api-key.p8"
+          trap 'rm -f "$key"' EXIT
+          (umask 077 && printf '%s\n' "$API_KEY" > "$key")
+          options="$RUNNER_TEMP/export.plist"
+          plutil -create xml1 "$options"
+          plutil -insert method -string app-store-connect "$options"
+          plutil -insert destination -string upload "$options"
+          plutil -insert signingStyle -string automatic "$options"
+          plutil -insert teamID -string "$TEAM_ID" "$options"
+          plutil -insert manageAppVersionAndBuildNumber -bool NO "$options"
+          xcodebuild -exportArchive \
+            -archivePath build/httpjpg.xcarchive \
+            -exportOptionsPlist "$options" \
+            -exportPath build/export \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$key" \
+            -authenticationKeyID "$API_KEY_ID" \
+            -authenticationKeyIssuerID "$API_ISSUER_ID"

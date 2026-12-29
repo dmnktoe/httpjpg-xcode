@@ -153,6 +153,19 @@ through a focused scene value, so each window keeps its own selection: ⌘1–2
 for the lists, ⌘[ / ⌘] to step, ⇧⌘S to shuffle, ⇧⌘O for the page on the web,
 ⌘R to reload. The app is sandboxed with outgoing network only.
 
+## Releases
+
+Merging the release-please PR tags the version and starts `testflight.yml`: it
+archives the iPhone app (with widgets and watch app), the Mac app and the TV
+app unsigned, then signs and uploads each to App Store Connect. A failed
+platform is re-run on its own; a run by hand (`workflow_dispatch`) uploads the
+chosen branch or tag. Build numbers are the commit count, so one commit
+uploads once per platform. It needs the repository secrets
+`APP_STORE_CONNECT_KEY`, `APP_STORE_CONNECT_KEY_ID`,
+`APP_STORE_CONNECT_ISSUER_ID` and `STORYBLOK_ACCESS_TOKEN`; without them it
+warns and uploads nothing. A Mac capability has to be added twice: in
+`Config/Mac.xcconfig` and in the workflow's sandbox step.
+
 ## When in Doubt
 
 1. Open a neighbouring file in the same target and copy the shape.
